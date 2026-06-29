@@ -1,0 +1,6 @@
+
+# Octave/LinStab2D generated outputs
+figs/
+logs/
+octave_work/results/
+*.asv

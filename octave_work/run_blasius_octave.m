@@ -90,7 +90,6 @@ if verbose
             baseFlow.MU,'$\mu$';
             mesh.sponge,'Sponge';};
     plotFlow(mesh.X,mesh.Y,vars,4,2);
-    clean_save_open_figures("blasius_baseflow");
     drawnow
 end
 
@@ -164,7 +163,6 @@ if verbose
             real(forces(idx.u_j,2)) ,'$f_u^{(2)}$'; real(responses(idx.u_j,2)) ,'$u^{(2)}$';
             real(forces(idx.u_j,3)) ,'$f_u^{(3)}$'; real(responses(idx.u_j,3)) ,'$u^{(3)}$';};
     axs = plotFlow(mesh.X,mesh.Y,vars,3,2);
-    clean_save_open_figures("blasius_plots");
     for i=1:length(axs)
         ylim(axs(i),[0,0.01]); %sets y scale for all plots
     end
