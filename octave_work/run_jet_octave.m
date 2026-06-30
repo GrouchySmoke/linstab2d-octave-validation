@@ -1,4 +1,5 @@
-set(groot, 'defaultAxesTickLabelInterpreter','latex'); set(groot, 'defaultLegendInterpreter','latex'); set(groot,'defaultTextInterpreter','latex')
+fprintf("\n--- inside run_jet_octave.m ---\n");
+% OCTAVE_DISABLED_GRAPHICS_DEFAULT: set(groot, 'defaultAxesTickLabelInterpreter','latex'); set(groot, 'defaultLegendInterpreter','latex'); set(groot,'defaultTextInterpreter','latex')
 clear variables
 close all
 clc
@@ -151,6 +152,48 @@ C                   = B;
 % Compute optimal forcings and responses
 [S,U,V]             = resolvent(L0,omega,nEig,W,invW,B,C,mesh.filters);
 
+% RESOLVANT_JET_SAFE_SAVE_BEGIN
+fprintf("RESOLVANT: resolvent returned, saving jet data immediately...\\n");
+
+% LinStab2D Jet convention:
+%   S = gains/singular values
+%   U = response modes
+%   V = forcing modes
+gains     = S;
+responses = U;
+forces    = V;
+
+[gains, mode_order] = sort(gains, "descend");
+responses = responses(:, mode_order);
+forces    = forces(:, mode_order);
+
+S = gains;
+U = responses;
+V = forces;
+
+jet_meta = struct();
+jet_meta.nEig = nEig;
+if exist("nx", "var"), jet_meta.nx = nx; end
+if exist("ny", "var"), jet_meta.ny = ny; end
+if exist("St", "var"), jet_meta.St = St; end
+if exist("m", "var"), jet_meta.m = m; end
+if exist("omega", "var"), jet_meta.omega = omega; end
+if exist("baseFlow", "var")
+  if isfield(baseFlow, "Re"), jet_meta.Re = baseFlow.Re; end
+  if isfield(baseFlow, "Ma"), jet_meta.Ma = baseFlow.Ma; end
+end
+
+if ~exist("octave_work/results", "dir")
+  mkdir("octave_work/results");
+end
+
+save("-mat7-binary", "octave_work/results/jet_smoke.mat", ...
+     "gains", "responses", "forces", "S", "U", "V", "jet_meta");
+
+fprintf("RESOLVANT: saved octave_work/results/jet_smoke.mat\\n");
+% RESOLVANT_JET_SAFE_SAVE_END
+
+
 %% Plot modes and gains
 if verbose
     figure('name','Mode gains')
@@ -166,3 +209,8 @@ if verbose
         
     plotFlow(mesh.X,mesh.Y,vars,3,2);
 end
+
+fprintf("RESOLVANT: exporting cleaned jet plots...\\n");
+clean_save_open_figures("jet_smoke_final");
+export_mode_grid_auto("jet_smoke_grid");
+fprintf("--- Jet Octave wrapper completed ---\\n");
